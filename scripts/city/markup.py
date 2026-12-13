@@ -10,9 +10,7 @@ PREVIEW = ROOT / '.preview' / 'city'
 API = 'https://asilturkmen-views.vercel.app/api/city?v='
 URL = re.compile(re.escape(API) + r'([a-z-]+)')
 PROJECTS = [
-    ('district', 100, 'https://asilturkmen.com', 'Asil Türkmen — Full-stack developer and Software Engineering student at EMU, Cyprus. Four towers show four weeks of GitHub contributions. The city follows Cyprus time and weather. Visit asilturkmen.com.'),
-    ('legend', 65, '', 'Four towers show four weeks of GitHub contributions, oldest on the left. Each lit front window on the central tower represents one contribution today, up to 108.'),
-    ('weather', 35, 'https://open-meteo.com/', 'Weather adapted from Open-Meteo for Famagusta, Cyprus (CC BY 4.0).'),
+    ('district', 100, 'https://asilturkmen.com', 'Asil Türkmen — Full-stack developer and Software Engineering student at EMU, Cyprus. Four towers show four weeks of GitHub contributions. The city follows Cyprus time and weather from Open-Meteo. Visit asilturkmen.com.'),
     ('stack', 100, '', 'TypeScript, React, Next.js, Vue, Vite, Tailwind CSS, Node.js, Laravel, Python, Flask, PostgreSQL, SQLite, Unity, C#, Docker, Git and Vercel.'),
     ('dictionary', 50, 'https://nedirbeo.com', 'Visit NedirBeo'),
     ('game', 50, 'https://eyll.itch.io/wipeout', 'View Wipeout on itch.io'),

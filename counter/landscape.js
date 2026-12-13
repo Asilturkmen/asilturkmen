@@ -247,7 +247,7 @@ function precipitation({ sky, season }) {
   })
 }
 
-function status(state, mobile, light, viewsWidth) {
+function status(state, mobile, light) {
   const { time, temp, sky, phase } = state
   const ink = light ? '#46586a' : '#a5b2c2'
   const cloudy = ['cloud', 'rain', 'snow', 'storm', 'fog'].includes(sky)
@@ -261,15 +261,17 @@ function status(state, mobile, light, viewsWidth) {
           (i) =>
             `<path transform="rotate(${45 * i})" d="M0 7V10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
         )
-  const x = mobile ? 320 : viewsWidth ? 198 + viewsWidth : 165
-  const hue = cloudy ? (light ? '#1962ae' : '#8cd9f8') : light ? '#b15e08' : '#ffce75'
-  return `<g transform="translate(${x} ${mobile ? 139 : 214}) scale(${mobile ? 0.84 : 1})">
-    <g color="${hue}" fill="currentColor">${sym}</g>
-    <text x="18" y="6" font-size="18" font-weight="600" font-family="monospace" fill="${ink}">${time}${temp == null ? '' : ' ' + temp + '°'}</text>
-    </g>`
+  const label = temp == null ? time : `${time}  ${temp}°`
+  const right = mobile ? 425 : 980
+  const iconX = -12 - label.length * 9
+  return `<a xlink:href="https://open-meteo.com/"><title>Cyprus time · Weather by Open-Meteo</title>
+    <g transform="translate(${right} ${mobile ? 25 : 17})" color="${ink}" fill="currentColor">
+      <g transform="translate(${iconX} 0) scale(.67)">${sym}</g>
+      <text y="5" text-anchor="end" xml:space="preserve" font-family="monospace" font-size="15" font-weight="500">${label}</text>
+    </g></a>`
 }
 
-export function landscape(variant, state, viewsWidth) {
+export function landscape(variant, state) {
   const mobile = variant.includes('mobile'),
     light = variant.startsWith('light')
   const pos = mobile ? 'translate(231 266) scale(.68)' : 'translate(748 182) scale(.95)'
@@ -285,6 +287,6 @@ export function landscape(variant, state, viewsWidth) {
     variant.endsWith('-still') ? html.replace(/<animate(?:Transform)?\s[^>]*\/>/g, '') : html
   return {
     city: withoutMotion(inScene(body)),
-    sky: withoutMotion(inScene(precipitation(state))) + status(state, mobile, light, viewsWidth),
+    sky: withoutMotion(inScene(precipitation(state))) + status(state, mobile, light),
   }
 }

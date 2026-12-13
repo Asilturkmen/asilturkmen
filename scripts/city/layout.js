@@ -400,46 +400,6 @@ async function cards(i, key) {
   return output
 }
 
-function legend(key) {
-  begin(m ? 36 : 40)
-  const split = W * 0.65
-  const left = m ? 11 : 26
-  const size = m ? 13.5 : 16
-  const y = H / 2 + size * 0.34
-  const bars = light
-    ? ['#118253', '#1974b2', '#8155c5', '#c4631f']
-    : ['#3ce49d', '#67cdff', '#c6a4ff', '#ffbe70']
-  const step = m ? 6 : 8
-  bars.forEach((tint, i) => {
-    const h = [0.78, 0.5, 1, 0.64][i] * size
-    c.fillStyle = tint
-    c.fillRect(left + i * step, H / 2 + size / 2 - h, step - 2, h)
-  })
-  text(
-    m ? '4 towers · 4 weeks of contributions' : '4 towers · 4 weeks of GitHub contributions',
-    left + 4 * step + 7,
-    y,
-    size,
-    550,
-    soft,
-    'Body',
-    -0.16,
-  )
-  text(
-    m ? 'Open-Meteo' : 'Weather by Open-Meteo',
-    W - left - 22,
-    y,
-    size,
-    530,
-    soft,
-    'Body',
-    -0.12,
-    'right',
-  )
-  arrow(W - left - 6, H / 2, m ? 4 : 5, soft)
-  return { ...segment(key('legend'), 0, split), ...segment(key('weather'), split, W) }
-}
-
 function contact(key) {
   begin(m ? 65 : 76)
   line(
@@ -538,5 +498,5 @@ export async function draw(theme, size, projectsOnly = false) {
     delete result[key('stack') + '-still.svg']
     Object.assign(result, output(key('stack') + '-still'))
   }
-  return { ...result, ...legend(key), ...contact(key) }
+  return { ...result, ...contact(key) }
 }

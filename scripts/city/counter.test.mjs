@@ -25,8 +25,9 @@ test('every layout fits the total and respects reduced motion', () => {
           ].at(-1)
           const end = Number(labelX) + badge.label.w * labelScale
           const mobile = layout === 'mobile'
-          assert.equal(Number(y), mobile ? 25 : 214)
-          assert.ok(Number(x) >= (mobile ? 270 : 159))
+          assert.equal(Number(y), mobile ? 139 : 214)
+          assert.ok(Number(x) >= (mobile ? 315 : 159))
+          assert.ok(svg.includes(mobile ? 'translate(425 25)' : 'translate(980 17)'))
           assert.ok(Number(x) + end * scale <= (mobile ? 425.1 : 395))
         }
       }

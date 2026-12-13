@@ -43,28 +43,27 @@ function overlay(text, variant) {
   }).join("");
   x += 6;
   const width = x + badge.label.w * label;
-  const scale = mobile ? Math.min(.85, 155 / width) : Math.min(1, 165 / width);
+  const scale = mobile ? Math.min(.82, 110 / width) : Math.min(1, 235 / width);
   const left = mobile ? 425 - width * scale : 159;
   const separator = mobile ? "" : `<path d="M138 206v16" stroke="${light ? "#d1d9e0" : "#30363d"}" stroke-width="2"/>`;
-  const svg = `${separator}<g transform="translate(${left.toFixed(2)} ${mobile ? 25 : 214}) scale(${scale.toFixed(4)})" fill="${ink}">
+  return `${separator}<g transform="translate(${left.toFixed(2)} ${mobile ? 139 : 214}) scale(${scale.toFixed(4)})" fill="${ink}">
     ${pixelEye(accent, variant.endsWith("-still"))}${digits}
     <path transform="translate(${x.toFixed(2)} ${baseline}) scale(${label})" d="${badge.label.d}" fill="${soft}"/>
   </g>`;
-  return { svg, width: width * scale };
 }
 
 export function renderCity(variant, count, state = conditions()) {
   const svg = cityTemplate(variant);
   const text = Number.isFinite(count) ? formatCount(count) : null;
-  const badge = text ? overlay(text, variant) : { svg: "", width: 0 };
-  const layers = state ? landscape(variant, state, badge.width) : { city: "", sky: "" };
+  const badge = text ? overlay(text, variant) : "";
+  const layers = state ? landscape(variant, state) : { city: "", sky: "" };
   const title = `<title>Asil Türkmen${text ? ' — ' + text + ' profile views' : ''}</title>`;
   const desc = state ? `<desc>Commit City · Cyprus ${state.time} · ${state.phase}, ${state.season}. ${state.weeks ? 'Weekly contributions, oldest first: ' + state.weeks.join(', ') + '.' : ''} ${state.today == null ? '' : state.today + ' contributions today.'} Weather adapted from Open-Meteo (https://open-meteo.com), CC BY 4.0 https://creativecommons.org/licenses/by/4.0/</desc>` : "";
-  if (!state) return svg.slice(0, svg.indexOf('<!--CITY-->')).replace('><image', '>' + title + '<image') + badge.svg + '</svg>';
+  if (!state) return svg.slice(0, svg.indexOf('<!--CITY-->')).replace('><image', '>' + title + '<image') + badge + '</svg>';
   return svg.replace("><image", `>${title}${desc}<image`)
     .replace("<!--CITY-->", () => layers.city)
     .replace("<!--SKY-->", () => layers.sky)
-    .replace(/<\/svg>\s*$/, badge.svg + "</svg>");
+    .replace(/<\/svg>\s*$/, badge + "</svg>");
 }
 
 export function cityVariant(value) {

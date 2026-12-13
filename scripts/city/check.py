@@ -29,11 +29,11 @@ def examine(page, theme, mobile, still):
             assert ('<animate' in path.read_text('utf-8')) != still
         total += path.stat().st_size
         layout.setdefault(y, []).append((width,bottom))
-    assert [len(v) for v in layout.values()]==[1,2,1,2,2,4,3]
+    assert [len(v) for v in layout.values()]==[1,1,2,2,4,3]
     # Check actual hit targets on each lower cover and both buttons without navigating.
     targets = page.evaluate("""mobile => {
         const imgs = document.images
-        return [6, 7].flatMap(index => {
+        return [4, 5].flatMap(index => {
             const rect = imgs[index].getBoundingClientRect()
             const at = (x, y) => document.elementFromPoint(
                 rect.x + x * rect.width, rect.y + y * rect.height
@@ -75,7 +75,7 @@ def check():
                     height,total=examine(page,theme,vw<=600,still)
                     if vw in (390,1280):
                         print(theme,vw,still,height,total)
-                for i in (0, 3):
+                for i in (0, 1):
                     panel=page.locator('img').nth(i)
                     a=panel.screenshot()
                     page.wait_for_timeout(240)
