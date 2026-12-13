@@ -2,7 +2,7 @@
 <html lang="tr" data-mode="dark">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Asil Türkmen · Profil tasarımları</title>
+<title>Commit City · Asil Türkmen</title>
 <style>
 :root {color-scheme: dark; --bg:#0d1117;--border:#30363d;--ink:#f0f6fc;--sub:#a0afbf;--active:#19362c;--brand:#72efab}
 :root[data-mode=light] {color-scheme: light;--bg:#fff;--border:#d1d9e0;--ink:#1f2328;--sub:#526273;--active:#dafbe1;--brand:#116f34}
@@ -13,6 +13,12 @@ nav>div{display:flex;gap:3px}
 button{cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;background:none;color:var(--sub);border:0;border-radius:6px;padding:7px 11px}
 button:hover{color:var(--ink)}
 button[aria-pressed=true]{color:var(--brand);background:var(--active)}
+nav{flex-wrap:wrap}
+nav>div[data-field=scene]{flex-basis:100%;justify-content:center;flex-wrap:wrap}
+nav>div[hidden]{display:none}
+aside{text-align:center;color:var(--sub);font-size:13px;padding:8px 12px 0;font-variant-numeric:tabular-nums}
+aside span{display:inline-block;margin:0 5px;font-weight:600;color:var(--ink)}
+aside i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 main{border:1px solid var(--border);border-radius:8px;margin:16px auto;max-width:calc(100% - 32px);padding:24px;width:896px}
 main.phone{width:358px}
 header{font:12px/18px ui-monospace,Consolas,monospace;margin:0 0 14px;display:flex;justify-content:space-between}
@@ -26,20 +32,31 @@ a:focus-visible{outline:2px solid var(--brand)}
 <div data-field="design"><button value="city">Şehir</button><button value="coast">Kartpostal</button></div>
 <div data-field="size"><button value="desktop">Masaüstü</button><button value="mobile">Telefon</button></div>
 <div data-field="mode"><button value="dark">Koyu</button><button value="light">Açık</button></div>
+<div data-field="scene"><button value="now">Son veriler</button><button value="spring">Gün doğumu</button><button value="summer">Yaz</button><button value="autumn">Gün batımı</button><button value="night">Gece</button><button value="rain">Yağmur</button><button value="quiet">Az katkı</button><button value="busy">Yoğun katkı</button></div>
 </nav>
+<aside></aside>
 <main>
 <header><span>asilturkmen / README.md</span><output></output></header>
 <article></article>
 </main>
 <template id="city">{{city}}</template>
 <template id="coast">{{coast}}</template>
+<script src="stats.js"></script>
 <script>
-const prefs={design:'city',size:innerWidth<600?'mobile':'desktop',mode:'dark'}
+const prefs={design:'city',size:innerWidth<600?'mobile':'desktop',mode:'dark',scene:'now'}
 const article=document.querySelector('article')
 const main=document.querySelector('main')
 function render(){
   document.documentElement.dataset.mode=prefs.mode
   main.classList.toggle('phone',prefs.size==='mobile')
+  document.querySelector('[data-field=scene]').hidden=prefs.design!=='city'
+  const aside=document.querySelector('aside')
+  aside.hidden=prefs.design!=='city'
+  const {date,time,weeks,today}=stats[prefs.scene]
+  const hues=['#23b576','#459ced','#aa76e4','#e59345']
+  const bars=weeks?.map((n,i)=>'<span><i style="background:'+hues[i]+'"></i>'+n+'</span>').join('') || 'Veri alınamadı'
+  aside.innerHTML=(prefs.scene==='now'?date+' · '+time+' · Gazimağusa':'Örnek senaryo')+
+    ' &nbsp; · &nbsp; Son dört hafta '+bars+(today==null?'':' &nbsp; · &nbsp; Bugün <b>'+today+'</b> katkı')
   document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',prefs[b.parentElement.dataset.field]===b.value))
   const content=document.querySelector('#'+prefs.design).content.cloneNode(true)
   // Apply the comparison controls independently of the outer browser window.
@@ -52,6 +69,8 @@ function render(){
       img.src=s.srcset
       break
     }
+    if(prefs.scene!=='now' && img.getAttribute('src').startsWith('district-'))
+      img.src = prefs.scene+'-'+img.getAttribute('src')
     pic.replaceWith(img)
   }
   content.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'})

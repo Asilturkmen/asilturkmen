@@ -16,7 +16,7 @@ renderer.shadowMap.enabled = true
 renderer.shadowMap.type = T.PCFSoftShadowMap
 const materials = new Map(),
   geometries = new Map()
-let scene, seed, day
+let scene, seed, day, phase, season
 const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
 const choose = (a) => a[Math.floor(random() * a.length)]
 function shape(id, factory) {
@@ -81,8 +81,14 @@ function drawScene(w, h, ox, oy, model) {
   const cam = new T.OrthographicCamera(-ox, w - ox, oy, oy - h, 1, 3000)
   cam.position.set(sn * cp * 1250, sp * 1250, cs * cp * 1250)
   cam.lookAt(0, 0, 0)
-  const sun = new T.DirectionalLight(day ? 0xfff6da : 0x9ed4ff, day ? 2.36 : 1.81)
-  sun.position.set(-380, 590, 250)
+  const [key, fill, sky, strength, ambient] = {
+    dawn: [0xffbc80, 0xffbf87, 0xbddaff, 2.9, 1.6],
+    day: [0xfff6da, 0xb9f0ff, 0xe0edff, 2.36, 1.94],
+    dusk: [0xff975d, 0xff7695, 0xbd9bff, 2.7, 1.15],
+    night: [0x80abff, 0x42ffc6, 0xa8baff, 1.6, 1.05],
+  }[phase]
+  const sun = new T.DirectionalLight(key, strength)
+  sun.position.set(phase === 'dusk' ? 430 : -380, day || phase === 'night' ? 590 : 260, 250)
   sun.castShadow = true
   Object.assign(sun.shadow.camera, {
     left: -360,
@@ -95,9 +101,9 @@ function drawScene(w, h, ox, oy, model) {
   sun.shadow.mapSize.set(2048, 2048)
   sun.shadow.bias = -0.00015
   sun.shadow.normalBias = 0.23
-  const rim = new T.DirectionalLight(day ? 0xb9f0ff : 0x42ffc6, 2.15)
+  const rim = new T.DirectionalLight(fill, 2.15)
   rim.position.set(40, 110, -220)
-  scene.add(sun, rim, new T.HemisphereLight(0xe0edff, 0x6b8bc0, day ? 1.94 : 1.22))
+  scene.add(sun, rim, new T.HemisphereLight(sky, 0x6b8bc0, ambient))
   model()
   renderer.setSize(w * 2, h * 2)
   renderer.render(scene, cam)
@@ -168,10 +174,16 @@ function sign(x, y, z, w, h, type, side = false) {
   if (side) plate.rotation.y = Math.PI / 2
 }
 
+const leaves = {
+  spring: ['#42bb61', '#ffa4ce', '#ffe4bd'],
+  summer: ['#74df66', '#58b950', '#19d990'],
+  autumn: ['#ffc253', '#ed6e37', '#f54642'],
+  winter: ['#47ba9a', '#88d4ad', '#2b9a8c'],
+}
 function tree(x, z, size) {
   towerTop('#604447', x, 5, z, 1.2, 10)
   gem(choose(['#0b8870', '#298350', '#3ba957']), x, size * 0.7 + 4, z, 5.8, size * 0.74)
-  gem(choose(['#74df66', '#58b950', '#19d990']), x, size + 5, z, 4.85, size * 0.58)
+  gem(choose(leaves[season]), x, size + 5, z, 4.85, size * 0.58)
 }
 function antenna(x, y, z) {
   towerTop('#294666', x, y + 9, z, 0.85, 20)
@@ -200,7 +212,14 @@ function building(x, z, w, d, h, scheme, kind) {
         wall(0, y, span - 3, 3.45, lit)
       } else {
         for (let i = 0; i < cols; i++) {
-          const wc = random() < (day ? 0.33 : 0.49) ? (random() > 0.8 ? cream : lamp) : glass
+          const wc =
+            kind === 'code' && !side
+              ? glass
+              : random() < (day ? 0.22 : 0.49)
+                ? random() > 0.8
+                  ? cream
+                  : lamp
+                : glass
           wall((i - (cols - 1) / 2) * 6, y, 4.1, 3.6, wc)
         }
       }
@@ -272,15 +291,12 @@ function metropolis() {
   const pearl = ['#a4c8d3', '#dfefe1', cream, cream]
   const azure = ['#2a5986', '#5099fe', aqua, aqua]
   building(-137, -64, 38, 42, 70, slate)
-  building(-119, -9, 49, 43, 54, jade, 'stripe')
   building(-22, -68, 49, 46, 107, azure, 'stripe')
   building(-12, -5, 64, 52, 148, jade, 'code')
   building(64, -73, 40, 37, 101, slate)
   building(122, -25, 47, 49, 73, pearl)
   building(62, 2, 42, 46, 77, steel, 'git')
-  building(139, 18, 30, 22, 37, jade)
-  building(-28, 85, 39, 32, 31, slate)
-  building(97, 85, 35, 34, 24, jade, 'stripe')
+  // Project towers and moving vehicles are projected onto these lots by the SVG server.
   for (const [x, z] of [
     [-143, 84],
     [23, 82],
@@ -291,7 +307,7 @@ function metropolis() {
     for (let k = 0; k < 7; k++) tree(x + random() * 34 - 17, z + random() * 29 - 15, 9 + random() * 13)
   }
   for (let k = 0; k < 11; k++) tree(-154 + k * 31, 30, 7 + random() * 9)
-  for (const x of [-156, -114, -29, 9, 58, 139, 182]) {
+  for (const x of [-156, 139, 182]) {
     const z = x % 2 ? 51 : 41
     const paint = choose(['#f4b445', '#eeeefd', '#f97968', '#2ac9ac'])
     block(paint, x, 4, z, 13, 4, 6, 1.2)
@@ -319,7 +335,15 @@ function express() {
   for (const z of [-3, 3]) block(cream, 61.1, 4, z, 1.3, 1.6, 1.8)
 }
 
-export function district(light) {
-  day = light
-  return { city: drawScene(720, 452, 360, 247, metropolis), train: drawScene(132, 60, 66, 38, express) }
+export function district(time, foliage) {
+  phase = time
+  season = foliage
+  day = phase === 'day'
+  return drawScene(720, 452, 360, 247, metropolis).toDataURL('image/webp', 0.93)
+}
+
+export function expressImage() {
+  phase = 'day'
+  day = true
+  return drawScene(132, 60, 66, 38, express)
 }

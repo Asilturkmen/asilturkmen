@@ -1,5 +1,5 @@
 {
   "functions": {
-    "api/city.js": { "includeFiles": "city/district-*.svg" }
+    "api/city.js": { "includeFiles": "city/*" }
   }
 }

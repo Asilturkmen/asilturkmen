@@ -10,7 +10,9 @@ PREVIEW = ROOT / '.preview' / 'city'
 API = 'https://asilturkmen-views.vercel.app/api/city?v='
 URL = re.compile(re.escape(API) + r'([a-z-]+)')
 PROJECTS = [
-    ('district', 100, 'https://asilturkmen.com', 'Asil Türkmen — Full-stack developer and Software Engineering student at EMU, Cyprus. Visit my portfolio at asilturkmen.com.'),
+    ('district', 100, 'https://asilturkmen.com', 'Asil Türkmen — Full-stack developer and Software Engineering student at EMU, Cyprus. Four towers show four weeks of GitHub contributions. The city follows Cyprus time and weather. Visit asilturkmen.com.'),
+    ('legend', 65, '', 'Four towers show four weeks of GitHub contributions, oldest on the left. Each lit front window on the central tower represents one contribution today, up to 108.'),
+    ('weather', 35, 'https://open-meteo.com/', 'Weather adapted from Open-Meteo for Famagusta, Cyprus (CC BY 4.0).'),
     ('stack', 100, '', 'TypeScript, React, Next.js, Vue, Vite, Tailwind CSS, Node.js, Laravel, Python, Flask, PostgreSQL, SQLite, Unity, C#, Docker, Git and Vercel.'),
     ('dictionary', 50, 'https://nedirbeo.com', 'Visit NedirBeo'),
     ('game', 50, 'https://eyll.itch.io/wipeout', 'View Wipeout on itch.io'),
@@ -59,12 +61,9 @@ def localize(html, prefix=''):
 
 
 def samples(html, directory):
-    directory.mkdir(exist_ok=True, parents=True)
-    snapshot = PREVIEW / 'views.txt'
-    count = int(snapshot.read_text('utf-8').strip()) if snapshot.exists() else 1248
-    for variant in set(URL.findall(html)):
-        svg = subprocess.check_output(['node', str(ROOT / 'counter/sample.js'), 'city', variant, str(count)])
-        (directory / f'district-{variant}.svg').write_bytes(svg)
+    if URL.search(html):
+        flags = [] if directory == PREVIEW else ['--single']
+        subprocess.run(['node', str(Path(__file__).with_name('samples.mjs')), str(directory), *flags], check=True)
 
 
 def publish_local():

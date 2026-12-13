@@ -1,4 +1,4 @@
-import { district, project } from './district.js'
+import { expressImage, project } from './district.js'
 
 const fonts = [
   [
@@ -73,13 +73,6 @@ function arrow(x, y, size, col) {
     size * 0.34,
   )
 }
-function haze(x, y, r, tint) {
-  const g = c.createRadialGradient(x, y, 0, x, y, r)
-  g.addColorStop(0, tint)
-  g.addColorStop(1, tint.slice(0, 7) + '00')
-  c.fillStyle = g
-  c.fillRect(x - r, y - r, r * 2, r * 2)
-}
 function icon(key, x, y, sz, color) {
   c.save()
   c.translate(x - sz / 2, y - sz / 2)
@@ -90,46 +83,16 @@ function icon(key, x, y, sz, color) {
 }
 const forever = 'repeatCount="indefinite"'
 function scene() {
-  begin(m ? 372 : 331)
-  const { city, train } = district(light)
+  begin(m ? 350 : 307)
+  const train = expressImage()
   const x = m ? 231 : 748,
-    y = m ? 277 : 194,
-    s = m ? 0.728 : 1
+    y = m ? 266 : 182,
+    s = m ? 0.68 : 0.95
   const pt = (a, b, d) => {
     const [u, v] = project(a, b, d)
     return [round(x + s * u), round(y + s * v)]
   }
-  haze(x, y - 42, 315 * s, light ? '#9ae9ca88' : '#095342a1')
-  haze(x - 140 * s, y - 15, 212 * s, light ? '#b9d8ff99' : '#1645826b')
-  c.save()
-  c.translate(x, y)
-  c.scale(s, s)
-  for (let j = -12; j < 14; j++) {
-    for (const side of [-1, 1]) {
-      line(
-        [project(j * 24, 0, -340 * side), project(j * 24, 0, 340 * side)].map(([u, v]) => [u * side, v]),
-        light ? '#21807610' : '#51d9ba10',
-      )
-    }
-  }
-  c.drawImage(city, -360, -247, 720, 452)
-  c.restore()
-  // Feather the outlying blocks into the GitHub surface.
-  function fade(x1, y1, x2, y2) {
-    const g = c.createLinearGradient(x1, y1, x2, y2)
-    g.addColorStop(0, bg)
-    g.addColorStop(1, bg + '00')
-    c.fillStyle = g
-    c.fillRect(0, 0, W, H)
-  }
-  fade(0, H, 0, H - (m ? 42 : 36))
-  if (m) {
-    fade(0, 126, 0, 165)
-    fade(0, 0, 28, 0)
-  } else {
-    fade(402, 0, 564, 0)
-    fade(0, 0, 0, 24)
-  }
+  // The API places the current diorama here, below the train and tower signage.
   const left = m ? 15 : 26
   const ty = m ? 25 : 56
   // A compact mark derived from a fork and two commit dots.
@@ -209,7 +172,7 @@ function scene() {
     const [u, v] = pt(a, 19.5, 131)
     return [round(u - 66 * s), round(v - 38 * s)].join(' ')
   }
-  let fx = `<g transform="translate(${position(-40)})">
+  let fx = `<!--CITY--><g transform="translate(${position(-40)})">
     <animateTransform attributeName="transform" type="translate" values="${position(start)};${position(endX)}" begin="-2.1s" dur="8s" ${forever}/>
     <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.13;.84;.96;1" begin="-2.1s" dur="8s" ${forever}/>
     <image width="${132 * s}" height="${60 * s}" xlink:href="${train.toDataURL('image/webp', 0.97)}"/></g>`
@@ -246,19 +209,7 @@ function scene() {
     const [u, v] = pt(a, b, d)
     fx += `<g transform="translate(${u} ${v})"><circle r="6" fill="#ff7259" opacity=".27"><animate attributeName="opacity" values=".03;.62;.03;.03" dur="2s" ${forever}/></circle><circle fill="#ff5b60" r="1.6"/></g>`
   }
-  // A few floors switch on and off. Project the four pane corners with the camera.
-  for (let k = 0; k < 26; k++) {
-    const a = -39 + 6 * ((k * 7) % 10),
-      b = 99 - 8 * ((k * 3) % 8)
-    const corners = [
-      [-2, 1.8],
-      [2, 1.8],
-      [2, -1.8],
-      [-2, -1.8],
-    ].map(([i, j]) => pt(a + i, b + j, 21.5).join(','))
-    fx += `<polygon points="${corners.join(' ')}" fill="${k % 4 ? '#94ffb1' : '#ffdb75'}" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.51;.54;.81;.84;1" begin="-${round(k * 1.31)}s" dur="${5 + (k % 6)}s" ${forever}/></polygon>`
-  }
-  return fx
+  return fx + '<!--SKY-->'
 }
 
 // A continuous ribbon in motion, two staggered rows on still mobile layouts.
@@ -282,7 +233,7 @@ const stack = [
   ['vercel'],
 ]
 function tools() {
-  begin(m ? 58 : 69)
+  begin(m ? 44 : 53)
   const dx = m ? 47 : W / stack.length
   const length = dx * stack.length
   const marks = stack
@@ -299,10 +250,10 @@ function tools() {
     <rect width="28" height="${H}" fill="url(#fade)"/><rect transform="translate(${W} 0) scale(-1 1)" width="28" height="${H}" fill="url(#fade)"/>`
 }
 function staticTools() {
-  begin(78)
+  begin(64)
   stack.forEach(([id, col], i) => {
     const x = (i < 9 ? 28 : 52) + (i % 9) * 48
-    icon(id, x, i < 9 ? 20 : 57, 22, !col ? ink : light ? icons[id].hex : col)
+    icon(id, x, i < 9 ? 16 : 48, 22, !col ? ink : light ? icons[id].hex : col)
   })
 }
 
@@ -449,6 +400,46 @@ async function cards(i, key) {
   return output
 }
 
+function legend(key) {
+  begin(m ? 36 : 40)
+  const split = W * 0.65
+  const left = m ? 11 : 26
+  const size = m ? 13.5 : 16
+  const y = H / 2 + size * 0.34
+  const bars = light
+    ? ['#118253', '#1974b2', '#8155c5', '#c4631f']
+    : ['#3ce49d', '#67cdff', '#c6a4ff', '#ffbe70']
+  const step = m ? 6 : 8
+  bars.forEach((tint, i) => {
+    const h = [0.78, 0.5, 1, 0.64][i] * size
+    c.fillStyle = tint
+    c.fillRect(left + i * step, H / 2 + size / 2 - h, step - 2, h)
+  })
+  text(
+    m ? '4 towers · 4 weeks of contributions' : '4 towers · 4 weeks of GitHub contributions',
+    left + 4 * step + 7,
+    y,
+    size,
+    550,
+    soft,
+    'Body',
+    -0.16,
+  )
+  text(
+    m ? 'Open-Meteo' : 'Weather by Open-Meteo',
+    W - left - 22,
+    y,
+    size,
+    530,
+    soft,
+    'Body',
+    -0.12,
+    'right',
+  )
+  arrow(W - left - 6, H / 2, m ? 4 : 5, soft)
+  return { ...segment(key('legend'), 0, split), ...segment(key('weather'), split, W) }
+}
+
 function contact(key) {
   begin(m ? 65 : 76)
   line(
@@ -547,5 +538,5 @@ export async function draw(theme, size, projectsOnly = false) {
     delete result[key('stack') + '-still.svg']
     Object.assign(result, output(key('stack') + '-still'))
   }
-  return { ...result, ...contact(key) }
+  return { ...result, ...legend(key), ...contact(key) }
 }

@@ -12,7 +12,9 @@ TYPES = {'.js':'text/javascript', '.json':'application/json', '.woff2':'font/wof
          '.jpg':'image/jpeg', '.png':'image/png', '.webp':'image/webp'}
 PAGE = """<!doctype html><meta charset="utf-8"><script type="importmap">
 {"imports":{"three":"/node_modules/three/build/three.module.js"}}
-</script><script type="module">import {draw} from '/scripts/city/layout.js'; window.draw=draw</script>"""
+</script><script type="module">import {draw} from '/scripts/city/layout.js'
+import {district} from '/scripts/city/district.js'
+window.district=district; window.draw=draw</script>"""
 
 
 def local(route):
@@ -37,6 +39,13 @@ def build():
         page.on('console', lambda msg: print(msg.text[:500]) if msg.type == 'error' else None)
         page.goto(ORIGIN)
         page.wait_for_function('!!window.draw',timeout=5000)
+        if '--projects' not in sys.argv and '--layout' not in sys.argv:
+            for time in ('day', 'night', 'dusk', 'dawn'):
+                for season in ('winter', 'summer', 'spring', 'autumn'):
+                    data = page.evaluate('args=>district(...args)', [time, season])
+                    path = TEMPLATES / f'{time}-{season}.webp'
+                    path.write_bytes(base64.b64decode(data.split(',')[1]))
+                print(time, 'districts rendered', flush=True)
         for theme in ('dark','light'):
             for size in ('desktop','mobile'):
                 art = page.evaluate('args=>draw(...args)', [theme, size, '--projects' in sys.argv])
