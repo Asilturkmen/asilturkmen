@@ -1,15 +1,7 @@
-"""Draw the profile README images.
+"""Build the profile with scripts/coast/render.py.
 
-Everything on github.com/Asilturkmen that is not plain text comes out of this
-file: the hero (name, role, and a watch that counts the time you spend on the
-page), the project cards with their Code / Live buttons, the orbit, where
-the tools I use circle the pointer to asilturkmen.com (scripts/orbit.py), and
-the contact links (LinkedIn, email, Buy me a coffee) on the plate's last row.
-
-Each image is written in four variants: dark/light (chosen on GitHub with the
-#gh-dark-mode-only / #gh-light-mode-only link fragments), desktop/mobile
-(chosen with <picture> + max-width) and moving/still (chosen with
-prefers-reduced-motion).
+The original watch renderer below remains available to the counter service
+and to checkouts with the previous README.
 
 Text is drawn as paths from Satoshi (Fontshare). The licence allows outlines
 but not embedding or committing the font files, so the fonts are downloaded
@@ -1108,4 +1100,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    if 'src="assets/coast/' in (ROOT / "README.md").read_text(encoding="utf-8"):
+        from coast.render import main as build_coast
+
+        sys.exit(build_coast())
     sys.exit(main())

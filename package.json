@@ -1,0 +1,14 @@
+{
+  "name": "asilturkmen",
+  "private": true,
+  "scripts": {
+    "build": "python scripts/coast/render.py",
+    "test": "python scripts/coast/check.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.2",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource/space-mono": "5.3.1",
+    "three": "0.180.0"
+  }
+}

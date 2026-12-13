@@ -221,6 +221,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, help="output directory (default: <repo>/.preview)")
     ap.add_argument("--views", default=",".join(VIEWS), help="comma-separated subset of " + ", ".join(VIEWS))
     ap.add_argument("--reduced-motion", action="store_true", help="emulate prefers-reduced-motion: reduce (*-rm.png)")
+    ap.add_argument("--html-only", action="store_true", help="preview an HTML-only README locally without posting to the Markdown API")
     ap.add_argument("--wait", type=int, default=2500, help="ms to wait after images load (the hero entrance takes ~2.1 s)")
     args = ap.parse_args(argv)
 
@@ -235,7 +236,8 @@ def main(argv: list[str] | None = None) -> int:
     readme = (args.readme or root / "README.md").resolve()
     out = (args.out or ROOT / ".preview").resolve()
     out.mkdir(parents=True, exist_ok=True)
-    body = rewrite_urls(render_markdown(readme.read_text(encoding="utf-8"), STATE / "cache"))
+    source = readme.read_text(encoding="utf-8")
+    body = rewrite_urls(source if args.html_only else render_markdown(source, STATE / "cache"))
     body = local_counter(body, out)
     (out / "readme.html").write_text(body, encoding="utf-8")
     suffix = "-rm" if args.reduced_motion else ""
