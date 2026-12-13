@@ -1,5 +1,6 @@
 """Build the Commit City profile. No network or public server is used."""
 import base64
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from markup import TEMPLATES, publish_local
@@ -38,7 +39,7 @@ def build():
         page.wait_for_function('!!window.draw',timeout=5000)
         for theme in ('dark','light'):
             for size in ('desktop','mobile'):
-                art = page.evaluate('([theme,size])=>draw(theme,size)', [theme,size])
+                art = page.evaluate('args=>draw(...args)', [theme, size, '--projects' in sys.argv])
                 for filename, value in art.items():
                     data = value.encode() if filename.endswith('.svg') else base64.b64decode(value.split(',')[1])
                     directory = TEMPLATES if filename.startswith('district-') else DEST

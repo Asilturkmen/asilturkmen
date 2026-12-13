@@ -17,7 +17,7 @@ const ready = Promise.all(
   }),
 )
 const icons = await fetch('/scripts/icons.json').then((r) => r.json())
-let light, m, W, c, H, bg, ink, soft, border, accent, tints
+let light, m, W, c, H, bg, ink, soft, border, accent
 const round = (x) => Math.round(x * 100) / 100
 const canvas = (w, h) => {
   const a = document.createElement('canvas')
@@ -306,136 +306,159 @@ function staticTools() {
   })
 }
 
+// Source crop rectangles keep each project's focal point above its title.
 const projects = [
+  ['dictionary', 'NedirBeo', 'nedirbeo.webp', [487, 398, 1135], [485, 360, 580], '#0c2220', '#72efb0'],
+  ['game', 'Wipeout', 'wipeout-course.png', [128, 211, 1242], [287, 158, 909], '#0b1c32', '#91caff'],
+  ['expenses', 'HesAppcım', 'hesappcim.jpg', [97, 269, 1175], [295, 245, 801], '#1b1530', '#cfb2ff'],
   [
-    'NedirBeo',
-    'nedirbeo.webp',
-    'A dictionary for Cypriot Turkish',
-    'Cypriot Turkish dictionary',
-    0.419,
-    0.474,
-    0.302,
-  ],
-  [
-    'Wipeout',
-    'wipeout-course.png',
-    'LAN parkour game · 50+ players',
-    'LAN multiplayer · 50+ players',
-    0.49,
-    0.416,
-    0.65,
-  ],
-  [
-    'HesAppcım',
-    'hesappcim.jpg',
-    'Shared expenses and settlements',
-    'Shared expense tracker',
-    0.45,
-    0.333,
-    0.5,
-  ],
-  [
+    'restaurant',
     'Yayla Yemek Evi',
     'yayla-yemek-evi.webp',
-    'A village restaurant in Pamuklu',
-    'Restaurant in Pamuklu',
-    0.48,
-    0.477,
-    0.7,
+    [721, 301, 576],
+    [763, 244, 506],
+    '#281913',
+    '#ffc18a',
   ],
 ]
-function segment(name, x0, x1) {
-  const out = canvas(x1 - x0, H)
-  out.getContext('2d').drawImage(c.canvas, -x0 * 2, 0)
+
+function segment(name, x0, x1, y0 = 0, y1 = H) {
+  const out = canvas(x1 - x0, y1 - y0)
+  out.getContext('2d').drawImage(c.canvas, -x0 * 2, -y0 * 2)
   return { [name + '.webp']: out.toDataURL('image/webp', 0.965) }
 }
-function branch(i) {
-  const col = tints[i],
-    x = m ? 14 : 32,
-    y = H / 2,
-    gap = m ? 13 : 23
-  const track = (u, v) => {
-    c.strokeStyle = col
-    c.lineWidth = m ? 2.6 : 3.2
-    c.beginPath()
-    c.moveTo(u, 0)
-    c.bezierCurveTo(u, y * 0.76, v, y * 0.29, v, y)
-    c.bezierCurveTo(v, y * 1.71, u, y * 1.24, u, H)
-    c.stroke()
+
+function action(x, y, w, h, label, color, base) {
+  const box = new Path2D()
+  box.roundRect(x, y, w, h, m ? 8 : 10)
+  const source = label === 'GitHub'
+  c.fillStyle = source ? '#101522aa' : color
+  c.fill(box)
+  const center = y + h / 2
+  if (source) {
+    c.strokeStyle = '#ffffff55'
+    c.lineWidth = 1.3
+    c.stroke(box)
+    icon('github', x + (m ? w / 2 : 24), center, m ? 22 : 21, '#fff')
+    if (!m) text('Repo', x + 44, center + 6, 18, 740, '#ffffff')
+    return
   }
-  line(
-    [
-      [x, i === 0 ? y : 0],
-      [x, i === 3 ? y : H],
-    ],
-    accent,
-    m ? 2.5 : 3,
-  )
-  const branchX = x + [0, 1, 2, 0][i] * gap
-  if (i > 0 && i < 3) track(x, branchX)
-  dot(branchX, y, m ? 8 : 10, bg)
-  dot(branchX, y, m ? 6 : 8, col)
-  dot(branchX, y, m ? 3 : 4, bg)
+  const size = m ? 16 : 18
+  const gap = m ? 19 : 23
+  c.font = '780 ' + size + 'px Body'
+  c.letterSpacing = '0px'
+  const left = x + (w - c.measureText(label).width - gap) / 2
+  const tw = text(label, left, center + size * 0.34, size, 780, base)
+  arrow(left + tw + gap * 0.72, center, m ? 4.8 : 5.8, base)
 }
-async function row(i, key) {
-  const [name, file, desc, short, cx, cy, part] = projects[i]
-  const image = new Image()
-  image.src = '/media/covers/' + file
-  await image.decode()
-  begin(m ? 82 : 88)
-  const x = m ? 58 : 117,
-    y = H / 2,
-    w = m ? 77 : 117,
-    h = m ? 53 : 62
-  branch(i)
-  const mask = new Path2D()
-  mask.roundRect(x, y - h / 2, w, h, m ? 7 : 9)
-  c.save()
-  c.clip(mask)
-  const sw = image.width * (m && i === 0 ? 0.228 : part),
-    sh = (sw * h) / w
-  c.imageSmoothingQuality = 'high'
-  c.drawImage(
-    image,
-    (m && i === 0 ? 0.391 : cx) * image.width - sw / 2,
-    cy * image.height - sh / 2,
-    sw,
-    sh,
-    x,
-    y - h / 2,
-    w,
-    h,
+
+async function cards(i, key) {
+  const pair = projects.slice(i, i + 2)
+  const covers = await Promise.all(
+    pair.map(async ([, , file]) => {
+      const image = new Image()
+      image.src = '/media/covers/' + file
+      await image.decode()
+      return image
+    }),
   )
-  c.strokeStyle = border
-  c.lineWidth = 1.3
-  c.stroke(mask)
-  c.restore()
-  const left = x + w + (m ? 13 : 26)
-  const tw = text(name, left, m ? y - 2 : y + 8, m ? 21 : 25, 755, ink, 'Heading', -0.35)
-  arrow(left + tw + (m ? 13 : 18), m ? y - 10 : y - 2, m ? 4.4 : 5.7, tints[i])
-  const copy = m ? short : desc
-  let size = m ? 15.6 : 18.5
-  const cap = m ? 233 : 345
-  while (true) {
-    c.font = '530 ' + size + 'px Body'
-    if (c.measureText(copy).width <= cap || size < 14) break
-    size -= 0.25
+  begin(m ? 164 : 176)
+  const output = {}
+  const pad = m ? 5 : 9
+  const half = W / 2
+  const w = half - 2 * pad
+  const h = H - 2 * pad
+  const withCode = i === 2
+  // Full-width image slices above the controls keep the entire cover linked to the live project.
+  const cut = m ? 111 : 102
+  for (const [j, [id, title, , desktop, phone, base, color]] of pair.entries()) {
+    const start = j * half
+    const end = start + half
+    const mask = new Path2D()
+    mask.roundRect(0, 0, w, h, m ? 12 : 16)
+    c.save()
+    c.translate(start + pad, pad)
+    c.clip(mask)
+    const [sx, sy, sw] = m ? phone : desktop
+    c.imageSmoothingQuality = 'high'
+    if (id === 'dictionary') {
+      // Defocus the definition under Garavolli while keeping the word sharp.
+      const edge = ((605 - sy) * w) / sw
+      const backdrop = canvas(10, 3)
+      const blur = backdrop.getContext('2d')
+      blur.imageSmoothingQuality = 'high'
+      blur.drawImage(covers[j], sx, 578, sw, 26, 0, 0, backdrop.width, backdrop.height)
+      c.drawImage(backdrop, 0, edge * 0.72, w, h - edge * 0.72)
+      const focus = canvas(w, h).getContext('2d')
+      focus.scale(2, 2)
+      focus.drawImage(covers[j], sx, sy, sw, 605 - sy, 0, 0, w, edge)
+      const fade = focus.createLinearGradient(0, edge * 0.84, 0, edge)
+      fade.addColorStop(0, '#fff')
+      fade.addColorStop(1, '#fff0')
+      focus.globalCompositeOperation = 'destination-in'
+      focus.fillStyle = fade
+      focus.fillRect(0, 0, w, h)
+      c.drawImage(focus.canvas, 0, 0, w, h)
+    } else {
+      c.drawImage(covers[j], sx, sy, sw, (sw * h) / w, 0, 0, w, h)
+    }
+    const pale = id === 'expenses'
+    const tint = pale ? '#f8f6ff' : base
+    const shade = c.createLinearGradient(0, 0, 0, h)
+    shade.addColorStop(m ? 0.4 : 0.55, tint + '00')
+    shade.addColorStop(m ? 0.62 : 0.8, tint + (pale ? '88' : '50'))
+    shade.addColorStop(1, tint + (pale ? '66' : '34'))
+    c.fillStyle = shade
+    c.fillRect(0, 0, w, h)
+    const inset = m ? 11 : 19
+    const btnH = m ? 34 : 40
+    const btnY = h - btnH - (m ? 9 : 14)
+    const codeWidth = m ? 45 : 111
+    const codeX = w - codeWidth - inset
+    const label = id === 'game' ? 'itch.io' : 'Visit'
+    const btnW = m ? (withCode ? codeX - inset - 9 : w - 2 * inset) : withCode ? 88 : 106
+    const btnX = m ? inset : (withCode ? codeX - 17 : w - inset) - btnW
+    if (withCode) {
+      const boundary = half - W * 0.15 - pad
+      if (btnX + btnW >= boundary || codeX <= boundary || pad + btnY < cut) {
+        throw new Error('The link boundary crosses a button on ' + id)
+      }
+    }
+    const titleY = m ? btnY - 10 : btnY + btnH / 2 + 10
+    c.shadowColor = pale ? '#fffd' : '#000c'
+    c.shadowBlur = 8
+    const maxTitle = m ? w - inset * 2 : btnX - inset - 15
+    let font = m ? 22 : 30
+    c.letterSpacing = (m ? -0.45 : -0.75) + 'px'
+    c.font = '780 ' + font + 'px Heading'
+    while (font > 16 && c.measureText(title).width > maxTitle) {
+      font -= 0.5
+      c.font = '780 ' + font + 'px Heading'
+    }
+    if (c.measureText(title).width > maxTitle) throw new Error('Title does not fit on ' + id)
+    text(title, inset, titleY, font, 780, pale ? base : '#ffffff', 'Heading', m ? -0.45 : -0.75)
+    c.shadowBlur = 0
+    action(btnX, btnY, btnW, btnH, label, color, base)
+    if (withCode) action(codeX, btnY, codeWidth, btnH, 'GitHub')
+    c.strokeStyle = '#ffffff30'
+    c.lineWidth = 2.4
+    c.stroke(mask)
+    c.restore()
+    if (!withCode) {
+      Object.assign(output, segment(key(id), start, end))
+    } else {
+      Object.assign(output, segment(key(id), start, end, 0, cut))
+    }
   }
-  text(copy, m ? left : 510, m ? y + 21 : y + 6, size, 530, soft, 'Body', -0.1)
-  if (i < 3)
-    line(
-      [
-        [x, H - 0.5],
-        [W - (m ? 9 : 26), H - 0.5],
-      ],
-      border,
-    )
-  const base = ['dictionary', 'game', 'expenses', 'restaurant'][i]
-  if (i < 2) return segment(key(base), 0, W)
-  const split = W * 0.9
-  icon('github', W - (m ? 23 : 73), y, m ? 23 : 22, soft)
-  if (!m) text('Code', W - 56, y + 6, 17, 630, soft, 'Body', -0.18)
-  return { ...segment(key(base), 0, split), ...segment(key(base + '-code'), split, W) }
+  if (withCode) {
+    for (const [j, [id]] of pair.entries()) {
+      const end = (j + 1) * half
+      const split = end - W * 0.15
+      Object.assign(output, segment(key(id + '-link'), j * half, split, cut))
+      Object.assign(output, segment(key(id + '-code'), split, end, cut))
+    }
+  }
+  return output
 }
 
 function contact(key) {
@@ -516,7 +539,7 @@ function output(name, fx = '') {
   }
 }
 
-export async function draw(theme, size) {
+export async function draw(theme, size, projectsOnly = false) {
   await ready
   m = size === 'mobile'
   light = theme === 'light'
@@ -526,15 +549,15 @@ export async function draw(theme, size) {
   soft = light ? '#46586a' : '#a5b2c2'
   border = light ? '#d1d9e0' : '#30363d'
   accent = light ? '#14783e' : '#56df91'
-  tints = [accent, ...(light ? ['#0969da', '#8250df', '#bc4c00'] : ['#58a6ff', '#bc8cff', '#ffa657'])]
   const key = (name) => [name, theme, size].join('-')
-  const result = output(key('district'), scene())
+  const result = { ...(await cards(0, key)), ...(await cards(2, key)) }
+  if (projectsOnly) return result
+  Object.assign(result, output(key('district'), scene()))
   Object.assign(result, output(key('stack'), tools()))
   if (m) {
     staticTools()
     delete result[key('stack') + '-still.svg']
     Object.assign(result, output(key('stack') + '-still'))
   }
-  for (let i = 0; i < 4; i++) Object.assign(result, await row(i, key))
   return { ...result, ...contact(key) }
 }

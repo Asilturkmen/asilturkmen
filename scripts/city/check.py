@@ -29,7 +29,22 @@ def examine(page, theme, mobile, still):
             assert ('<animate' in path.read_text('utf-8')) != still
         total += path.stat().st_size
         layout.setdefault(y, []).append((width,bottom))
-    assert [len(v) for v in layout.values()]==[1,1,1,1,2,2,3]
+    assert [len(v) for v in layout.values()]==[1,1,2,2,4,3]
+    # Check actual hit targets on each lower cover and both buttons without navigating.
+    targets = page.evaluate("""mobile => {
+        const imgs = document.images
+        return [4, 5].flatMap(index => {
+            const rect = imgs[index].getBoundingClientRect()
+            const at = (x, y) => document.elementFromPoint(
+                rect.x + x * rect.width, rect.y + y * rect.height
+            ).closest('a').getAttribute('href')
+            const buttonY = mobile ? 133 / 111 : 133 / 102
+            return [at(.83, .5), at(mobile ? .34 : .58, buttonY), at(.85, buttonY)]
+        })
+    }""", mobile)
+    links = {name: url for name, _, url, _ in PROJECTS}
+    assert targets == [links[key] for name in ('expenses', 'restaurant')
+                       for key in (name, name, name + '-code')], targets
     prev=0
     for y, group in layout.items():
         assert abs(prev-y)<.18, (prev,y)
@@ -72,7 +87,7 @@ def check():
                     for value in (design,theme,size):
                         page.locator(f'button[value="{value}"]').click()
                     page.evaluate('async()=>await Promise.all([...document.images].map(i=>i.decode()))')
-                    assert page.locator('img').count()==(11 if design=='city' else 16)
+                    assert page.locator('img').count()==(len(PROJECTS) if design=='city' else 16)
                     first=page.locator('img').first.get_attribute('src')
                     if design=='city':
                         assert f'{theme}-{size}' in first,first
