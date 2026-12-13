@@ -23,4 +23,4 @@ The city header uses the profile's existing Redis total through `/api/city`. Dep
 - `python scripts/city/build.py --projects` rebuilds just the project grid and refreshes the local preview. Both lower covers link to the live sites. The row beneath them uses 35%, 15%, 35% and 15% widths to give each repository a separate link.
 - `check.py` checks markup, animation frames, stills, both color schemes and seven viewport widths. It also checks the preview controls and saves screenshots in `.preview/city/`.
 
-The project art comes from `media/covers/`. The Wipeout course screenshot is from the [game gallery](https://eyll.itch.io/wipeout). Icons use the repository's Simple Icons data. Fonts come from the existing Fontsource packages.
+The project art comes from `media/covers/`. NedirBeo uses the landscape below the wordmark in its own `Defaultword.webp`, stored here as `nedirbeo-cyprus.webp`. The Wipeout course screenshot is from the [game gallery](https://eyll.itch.io/wipeout). Icons use the repository's Simple Icons data. Fonts come from the existing Fontsource packages.

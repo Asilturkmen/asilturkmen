@@ -308,7 +308,15 @@ function staticTools() {
 
 // Source crop rectangles keep each project's focal point above its title.
 const projects = [
-  ['dictionary', 'NedirBeo', 'nedirbeo.webp', [487, 398, 1135], [485, 360, 580], '#0c2220', '#72efb0'],
+  [
+    'dictionary',
+    'NedirBeo',
+    'nedirbeo-cyprus.webp',
+    [90, 515, 1420],
+    [136, 515, 650],
+    '#24180e',
+    '#72efb0',
+  ],
   ['game', 'Wipeout', 'wipeout-course.png', [128, 211, 1242], [287, 158, 909], '#0b1c32', '#91caff'],
   ['expenses', 'HesAppcım', 'hesappcim.jpg', [97, 269, 1175], [295, 245, 801], '#1b1530', '#cfb2ff'],
   [
@@ -381,29 +389,9 @@ async function cards(i, key) {
     c.clip(mask)
     const [sx, sy, sw] = m ? phone : desktop
     c.imageSmoothingQuality = 'high'
-    if (id === 'dictionary') {
-      // Defocus the definition under Garavolli while keeping the word sharp.
-      const edge = ((605 - sy) * w) / sw
-      const backdrop = canvas(10, 3)
-      const blur = backdrop.getContext('2d')
-      blur.imageSmoothingQuality = 'high'
-      blur.drawImage(covers[j], sx, 578, sw, 26, 0, 0, backdrop.width, backdrop.height)
-      c.drawImage(backdrop, 0, edge * 0.72, w, h - edge * 0.72)
-      const focus = canvas(w, h).getContext('2d')
-      focus.scale(2, 2)
-      focus.drawImage(covers[j], sx, sy, sw, 605 - sy, 0, 0, w, edge)
-      const fade = focus.createLinearGradient(0, edge * 0.84, 0, edge)
-      fade.addColorStop(0, '#fff')
-      fade.addColorStop(1, '#fff0')
-      focus.globalCompositeOperation = 'destination-in'
-      focus.fillStyle = fade
-      focus.fillRect(0, 0, w, h)
-      c.drawImage(focus.canvas, 0, 0, w, h)
-    } else {
-      c.drawImage(covers[j], sx, sy, sw, (sw * h) / w, 0, 0, w, h)
-    }
-    const pale = id === 'expenses'
-    const tint = pale ? '#f8f6ff' : base
+    c.drawImage(covers[j], sx, sy, sw, (sw * h) / w, 0, 0, w, h)
+    const pale = id === 'expenses' || id === 'dictionary'
+    const tint = id === 'dictionary' ? '#fff4d8' : pale ? '#f8f6ff' : base
     const shade = c.createLinearGradient(0, 0, 0, h)
     shade.addColorStop(m ? 0.4 : 0.55, tint + '00')
     shade.addColorStop(m ? 0.62 : 0.8, tint + (pale ? '88' : '50'))
