@@ -52,8 +52,8 @@ def main():
         browser = p.chromium.launch()
         page = browser.new_page()
         page.route('https://**/*', lambda route: route.abort())
-        page.goto((ROOT / 'README.md').as_uri())
-        body = (ROOT / 'README.md').read_text(encoding='utf-8')
+        page.goto((ROOT / 'README.coast.md').as_uri())
+        body = (ROOT / 'README.coast.md').read_text(encoding='utf-8')
         page.set_content('<style>body,p {margin:0} img {max-width:100%}</style><article>' + body + '</article>')
         for reduced in (True, False):
             for viewport, width in SIZES:

@@ -193,6 +193,10 @@ def _sample(out: Path, name: str, *args: str) -> Path | None:
 def local_counter(html: str, out: Path) -> str:
     """The profile-views tile and the hero are served by a Vercel function (counter/).
     Offline, or before it is deployed, draw samples with the same renderer instead."""
+    if '/api/city?v=' in html:
+        from city.markup import localize, samples
+        samples(html, out)
+        html = localize(html, f'{ORIGIN}/{out.relative_to(ROOT).as_posix()}/')
     if COUNTER_RE.search(html):
         sample = _sample(out, "views-sample.svg", "1248")
         if sample:

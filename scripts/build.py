@@ -1,4 +1,4 @@
-"""Build the profile with scripts/coast/render.py.
+"""Build the profile with scripts/city/build.py.
 
 The original watch renderer below remains available to the counter service
 and to checkouts with the previous README.
@@ -1100,6 +1100,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    if 'src="assets/city/' in (ROOT / "README.md").read_text(encoding="utf-8"):
+        import subprocess
+
+        sys.exit(subprocess.call([sys.executable, str(ROOT / "scripts/city/build.py")]))
     if 'src="assets/coast/' in (ROOT / "README.md").read_text(encoding="utf-8"):
         from coast.render import main as build_coast
 

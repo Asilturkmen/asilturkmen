@@ -2,8 +2,8 @@
   "name": "asilturkmen",
   "private": true,
   "scripts": {
-    "build": "python scripts/coast/render.py",
-    "test": "python scripts/coast/check.py"
+    "build": "python scripts/city/build.py",
+    "test": "node scripts/city/counter.test.mjs && python scripts/city/check.py"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.2",

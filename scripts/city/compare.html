@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asil Türkmen · Profil tasarımları</title>
+<style>
+:root {color-scheme: dark; --bg:#0d1117;--border:#30363d;--ink:#f0f6fc;--sub:#a0afbf;--active:#19362c;--brand:#72efab}
+:root[data-mode=light] {color-scheme: light;--bg:#fff;--border:#d1d9e0;--ink:#1f2328;--sub:#526273;--active:#dafbe1;--brand:#116f34}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+nav{position:sticky;z-index:2;top:0;background:var(--bg);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+nav>div{display:flex;gap:3px}
+button{cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;background:none;color:var(--sub);border:0;border-radius:6px;padding:7px 11px}
+button:hover{color:var(--ink)}
+button[aria-pressed=true]{color:var(--brand);background:var(--active)}
+main{border:1px solid var(--border);border-radius:8px;margin:16px auto;max-width:calc(100% - 32px);padding:24px;width:896px}
+main.phone{width:358px}
+header{font:12px/18px ui-monospace,Consolas,monospace;margin:0 0 14px;display:flex;justify-content:space-between}
+output{color:var(--sub)}
+p{margin:0}
+img{vertical-align:top;max-width:100%}
+a:focus-visible{outline:2px solid var(--brand)}
+@media(max-width:680px){nav{gap:3px}button{padding:6px}main{padding:14px;margin:10px auto}header{font-size:11px}}
+</style>
+<nav aria-label="Önizleme">
+<div data-field="design"><button value="city">Şehir</button><button value="coast">Kartpostal</button></div>
+<div data-field="size"><button value="desktop">Masaüstü</button><button value="mobile">Telefon</button></div>
+<div data-field="mode"><button value="dark">Koyu</button><button value="light">Açık</button></div>
+</nav>
+<main>
+<header><span>asilturkmen / README.md</span><output></output></header>
+<article></article>
+</main>
+<template id="city">{{city}}</template>
+<template id="coast">{{coast}}</template>
+<script>
+const prefs={design:'city',size:innerWidth<600?'mobile':'desktop',mode:'dark'}
+const article=document.querySelector('article')
+const main=document.querySelector('main')
+function render(){
+  document.documentElement.dataset.mode=prefs.mode
+  main.classList.toggle('phone',prefs.size==='mobile')
+  document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',prefs[b.parentElement.dataset.field]===b.value))
+  const content=document.querySelector('#'+prefs.design).content.cloneNode(true)
+  // Apply the comparison controls independently of the outer browser window.
+  for(const pic of content.querySelectorAll('picture')){
+    const img=pic.querySelector('img')
+    for(const s of pic.querySelectorAll('source')){
+      if(s.media.includes('max-width')&&prefs.size!=='mobile')continue
+      if(s.media.includes('color-scheme')&&prefs.mode!=='light')continue
+      if(s.media.includes('reduced-motion')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)continue
+      img.src=s.srcset
+      break
+    }
+    pic.replaceWith(img)
+  }
+  content.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'})
+  article.replaceChildren(content)
+  scrollTo(0,0)
+}
+document.querySelector('nav').onclick=e=>{
+  if(!e.target.closest('button'))return
+  prefs[e.target.parentElement.dataset.field]=e.target.value
+  render()
+}
+new ResizeObserver(()=>document.querySelector('output').value=Math.round(article.getBoundingClientRect().height)+' px').observe(article)
+render()
+</script>
+</html>
