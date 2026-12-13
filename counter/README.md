@@ -18,7 +18,13 @@ an Upstash Redis counter behind it:
   (the counter in the hero replaced it); the route and `renderTile` stay as a plain counter
   image for anyone who wants one. Load it with `?peek=1` to show the number without counting.
 
-`?peek=1` works on both routes.
+- `GET /api/city?v=dark-desktop` serves the Commit City header. Combine `dark` or `light` with
+  `desktop` or `mobile` and optionally append `-still` to disable animation. The header uses the
+  same Redis key as the other routes and omits the count if Redis is unavailable.
+  `python scripts/city/build.py` generates all eight SVG templates in `counter/city/` from the repo root.
+
+Use `peek=1` on any route to read the total without increasing it. The total counts image requests.
+Proxy caching and repeat visits can affect it.
 
 **Accessibility.** The templates' `<title>` ends with the sentence "The number at the top is
 the profile view count." (build.py's `VIEWS_TITLE`); `renderHero` rewrites it to "N profile
